@@ -3,9 +3,9 @@ const z=n=>String(n).padStart(2,'0');const ymd=d=>d.getFullYear()+'-'+z(d.getMon
 export default function Sales(){
  const [month,setMonth]=useState(ymd(new Date()).slice(0,7));const [day,setDay]=useState(ymd(new Date()));const [rows,setRows]=useState([]);const [k,setK]=useState(0);
  useEffect(()=>{const [y,m]=month.split('-').map(Number);
-  sb.from('orders').select('id,table_no,phone,created_at,paid_at,order_items(name,qty,price)').eq('paid',true).gte('paid_at',new Date(y,m-1,1).toISOString()).lt('paid_at',new Date(y,m,1).toISOString()).order('paid_at').then(({data})=>setRows(data||[]))},[month,k]);
+  sb.from('orders').select('id,table_no,phone,note,created_at,paid_at,order_items(name,qty,price)').eq('paid',true).gte('paid_at',new Date(y,m-1,1).toISOString()).lt('paid_at',new Date(y,m,1).toISOString()).order('paid_at').then(({data})=>setRows(data||[]))},[month,k]);
  const L=rows.flatMap(o=>o.order_items.map(i=>({Date:ymd(new Date(o.paid_at)),Time:new Date(o.paid_at).toLocaleTimeString(),Order:o.id,Table:o.table_no,Item:i.name,Qty:i.qty,Price:i.price,Total:i.qty*i.price})));
- const O=rows.map(o=>({Date:ymd(new Date(o.paid_at)),'Ordered at':new Date(o.created_at).toLocaleTimeString(),'Paid at':new Date(o.paid_at).toLocaleTimeString(),Order:o.id,Table:o.table_no,Phone:o.phone||'',Items:o.order_items.map(i=>i.qty+'× '+i.name).join(', '),Total:o.order_items.reduce((s,i)=>s+i.qty*i.price,0)}));
+ const O=rows.map(o=>({Date:ymd(new Date(o.paid_at)),'Ordered at':new Date(o.created_at).toLocaleTimeString(),'Paid at':new Date(o.paid_at).toLocaleTimeString(),Order:o.id,Table:o.table_no,Phone:o.phone||'',Note:o.note||'',Items:o.order_items.map(i=>i.qty+'× '+i.name).join(', '),Total:o.order_items.reduce((s,i)=>s+i.qty*i.price,0)}));
  const [y,m]=month.split('-').map(Number);const days=Array.from({length:new Date(y,m,0).getDate()},(_,i)=>month+'-'+z(i+1));
  const S=days.map(d=>({Date:d,Orders:new Set(L.filter(l=>l.Date===d).map(l=>l.Order)).size,Sales:L.filter(l=>l.Date===d).reduce((s,l)=>s+l.Total,0)}));
  const sum=S.reduce((s,x)=>s+x.Sales,0),ord=S.reduce((s,x)=>s+x.Orders,0),mx=Math.max(1,...S.map(x=>x.Sales));

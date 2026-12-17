@@ -523,3 +523,18 @@ h3 {
   color: var(--gold);
   border: 1px solid var(--gold);
 }
+/* v4 notes */
+.nt {
+  background: #fff3cd;
+  border-left: 4px solid #e0a100;
+  padding: 6px 8px;
+  margin-top: 6px;
+  font-size: 14px;
+  border-radius: 4px;
+  color: #5a4200;
+}
+textarea.srch {
+  min-height: 72px;
+  resize: vertical;
+  font-family: inherit;
+}
